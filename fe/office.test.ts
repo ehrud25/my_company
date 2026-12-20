@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { layoutSeats, meetingSeats } from './office';
+import { ceoSeat, layoutSeats, meetingSeats, secretaryIdleSeat, secretaryReportSeat } from './office';
 
 const W = 960, H = 600;
 const minDist = (pts: { x: number; y: number }[]) => {
@@ -18,4 +18,18 @@ describe('seat layout', () => {
       expect(s.every((p) => p.x > 20 && p.x < W - 20 && p.y > 20 && p.y < H - 20)).toBe(true);
     });
   }
+
+  it('CEO seat and secretary idle/report positions are inside canvas and distinct', () => {
+    const ceo = ceoSeat(W, H);
+    const idle = secretaryIdleSeat(W, H);
+    const report = secretaryReportSeat(W, H);
+    for (const p of [ceo, idle, report]) {
+      expect(p.x).toBeGreaterThan(20);
+      expect(p.x).toBeLessThan(W - 20);
+      expect(p.y).toBeGreaterThan(20);
+      expect(p.y).toBeLessThan(H - 20);
+    }
+    expect(Math.hypot(ceo.x - report.x, ceo.y - report.y)).toBeGreaterThan(40);
+    expect(Math.hypot(idle.x - report.x, idle.y - report.y)).toBeGreaterThan(200);
+  });
 });
