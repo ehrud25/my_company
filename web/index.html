@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>나의 회사</title>
+  <style>
+    body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #1d2433; color: #eee; display: flex; height: 100vh; }
+    #stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 10px; min-width: 0; }
+    canvas { background: #e8d5b5; border: 4px solid #3a2f26; border-radius: 6px; max-width: 100%; }
+    #bar { display: flex; gap: 12px; align-items: center; }
+    button { font: inherit; padding: 8px 18px; border: 0; border-radius: 6px; background: #f4a261; cursor: pointer; font-weight: bold; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #side { width: 340px; background: #262f42; padding: 14px; overflow-y: auto; box-sizing: border-box; }
+    #status { font-size: 13px; color: #9fb3c8; }
+    #status.err { color: #ff8a80; }
+    h3 { margin: 14px 0 6px; font-size: 14px; }
+    .item { padding: 7px 8px; background: #303b52; border-radius: 4px; margin-bottom: 5px; cursor: pointer; font-size: 13px; }
+    .item:hover { background: #3a4866; }
+    pre, #card { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 inherit; background: #1d2433; padding: 8px; border-radius: 4px; }
+    #card { display: none; }
+    .muted { color: #8896ab; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="office" width="960" height="600"></canvas>
+    <div id="bar">
+      <button id="start">회의 시작</button>
+      <span id="status">대기 중</span>
+      <span class="muted">API 호출 누적: <b id="usage">0</b></span>
+    </div>
+  </div>
+  <aside id="side">
+    <h3>직원 프로필 <span class="muted">(직원을 클릭)</span></h3>
+    <div id="card"></div>
+    <h3>대표 보고함</h3>
+    <div id="inbox"><span class="muted">불러오는 중…</span></div>
+    <h3>기획안</h3>
+    <pre id="doc">보고함에서 기획안을 선택하세요.</pre>
+  </aside>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

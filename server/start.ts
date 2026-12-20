@@ -15,6 +15,7 @@ if (!cfg.anthropicKey && !cfg.geminiKey) console.warn('API 키가 없습니다. 
 let totalCalls = 0;
 const app = createApp({
   inboxDir: 'data/inbox',
+  employees: loadEmployees(),
   usage: () => totalCalls,
   meeting: async (emit) => {
     const router = createRouter(cfg, clientsFromConfig(cfg)); // 회의마다 호출 상한 초기화

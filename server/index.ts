@@ -1,10 +1,12 @@
 import express from 'express';
 import type { Response } from 'express';
 import { MeetingLock, type MeetingEvent, type Proposal } from './meeting';
+import type { Employee } from './employees';
 import { getProposal, listProposals, saveProposal } from './report';
 
 export type AppOpts = {
   inboxDir: string;
+  employees: Employee[];
   usage: () => number;
   /** 회의를 실행한다. 진행 이벤트는 emit 으로 내보내고 완성된 기획안을 반환한다. */
   meeting: (emit: (e: MeetingEvent) => void) => Promise<Proposal>;
@@ -44,6 +46,7 @@ export function createApp(opts?: AppOpts) {
     req.on('close', () => clients.delete(res));
   });
 
+  app.get('/api/employees', (_req, res) => res.json(opts.employees));
   app.get('/api/inbox', (_req, res) => res.json(listProposals(opts.inboxDir)));
   app.get('/api/inbox/:id', (req, res) => {
     const p = getProposal(req.params.id, opts.inboxDir);

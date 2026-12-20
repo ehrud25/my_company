@@ -31,6 +31,7 @@ describe('api', () => {
     let finish!: (p: Proposal) => void;
     const app = createApp({
       inboxDir: d,
+      employees: [],
       usage: () => 0,
       meeting: () => new Promise<Proposal>((r) => { finish = r; }),
     });
