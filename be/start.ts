@@ -6,6 +6,9 @@ import { loadEmployees } from './employees';
 import { clientsFromConfig, createRouter } from './llm/router';
 import { collectNews, loadFeeds } from './news';
 import { runMeeting } from './meeting';
+import { createSecretaryBriefing, chatWithSecretary } from './briefing';
+import { claudeCliClient } from './llm/claude-cli';
+import { claudeClient } from './llm/claude';
 
 // 키 파일은 서버 프로세스만 읽는다 (에이전트는 읽지 않음)
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -24,6 +27,21 @@ const app = createApp({
     } finally {
       totalCalls += router.calls();
     }
+  },
+  briefing: async (proposal, proposalId) => {
+    const router = createRouter(cfg, clientsFromConfig(cfg));
+    try {
+      return await createSecretaryBriefing(proposal, { proposalId, router });
+    } finally {
+      totalCalls += router.calls();
+    }
+  },
+  secretaryChat: async (input) => {
+    totalCalls += 1;
+    // 기본으로 로그인된 Claude CLI 직접 연동 (CLAUDE_CLI=off 이고 API 키가 있으면 API 사용)
+    const useApi = process.env.CLAUDE_CLI === 'off' && Boolean(cfg.anthropicKey);
+    const client = useApi ? claudeClient(cfg.anthropicKey!) : claudeCliClient();
+    return chatWithSecretary(input, client, useApi ? 'llm' : 'claude-cli');
   },
 });
 if (existsSync('dist')) app.use(express.static('dist'));
