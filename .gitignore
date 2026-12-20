@@ -2,6 +2,12 @@
 .worktrees/
 *.bak.*
 .claude/settings.local.json
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+templates/
 
 # app
 node_modules/
