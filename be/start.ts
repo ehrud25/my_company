@@ -14,7 +14,7 @@ if (!cfg.anthropicKey && !cfg.geminiKey) console.warn('API 키가 없습니다. 
 
 let totalCalls = 0;
 const app = createApp({
-  inboxDir: 'data/inbox',
+  inboxDir: 'be/data/inbox',
   employees: loadEmployees(),
   usage: () => totalCalls,
   meeting: async (emit) => {

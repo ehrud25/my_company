@@ -26,7 +26,7 @@ export async function runMeeting(deps: MeetingDeps, emit: (e: MeetingEvent) => v
   emit({ type: 'phase', phase: '수집' });
   const sources = await deps.collect().catch(() => [] as Source[]);
   if (sources.length === 0) {
-    const msg = '수집된 자료가 없어 회의를 열 수 없습니다. 인터넷 연결과 data/feeds.json을 확인하세요.';
+    const msg = '수집된 자료가 없어 회의를 열 수 없습니다. 인터넷 연결과 be/data/feeds.json을 확인하세요.';
     emit({ type: 'error', text: msg });
     throw new Error(msg);
   }

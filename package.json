@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch server/start.ts",
+    "dev": "tsx watch be/start.ts",
     "web": "vite --config vite.config.ts",
     "build": "vite build",
     "test": "vitest run",

@@ -8,7 +8,7 @@ export type Fetcher = (feedUrl: string) => Promise<RawItem[]>;
 const parser = new Parser({ timeout: 8000 });
 const rssFetcher: Fetcher = async (url) => (await parser.parseURL(url)).items;
 
-export const loadFeeds = (path = 'data/feeds.json'): string[] => JSON.parse(readFileSync(path, 'utf8'));
+export const loadFeeds = (path = 'be/data/feeds.json'): string[] => JSON.parse(readFileSync(path, 'utf8'));
 
 export async function collectNews(feeds: string[], fetcher: Fetcher = rssFetcher): Promise<Source[]> {
   const results = await Promise.allSettled(feeds.map((f) => fetcher(f)));

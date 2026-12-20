@@ -5,7 +5,7 @@ export type Employee = {
   years: 30; bio: string; career: string[]; style: string;
 };
 
-export function loadEmployees(path = 'data/employees.json'): Employee[] {
+export function loadEmployees(path = 'be/data/employees.json'): Employee[] {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 

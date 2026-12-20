@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 export default defineConfig({
-  root: 'web',
+  root: 'fe',
   build: { outDir: '../dist', emptyOutDir: true },
   server: { proxy: { '/api': 'http://localhost:3000' } },
 });
