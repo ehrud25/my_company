@@ -1,0 +1,11 @@
+# HANES harness
+.worktrees/
+*.bak.*
+.claude/settings.local.json
+
+# app
+node_modules/
+dist/
+.env
+.superpowers/
+be/data/inbox/
