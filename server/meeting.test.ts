@@ -46,6 +46,12 @@ describe('runMeeting', () => {
     expect(proposal.sources.length).toBeGreaterThan(0);
     expect(events.at(-1)!.type).toBe('done');
   });
+  it('aborts with an error when every speaker fails (e.g. no API keys)', async () => {
+    const { events, p } = run(async () => { throw new Error('API 키가 없습니다'); });
+    await expect(p).rejects.toThrow(/API 키/);
+    expect(events.at(-1)!.type).toBe('error');
+    expect(events.some((e) => e.type === 'done')).toBe(false);
+  });
   it('fails clearly when no sources were collected', async () => {
     const { events, p } = run(async () => 'x', async () => []);
     await expect(p).rejects.toThrow(/자료/);

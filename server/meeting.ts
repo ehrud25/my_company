@@ -33,6 +33,7 @@ export async function runMeeting(deps: MeetingDeps, emit: (e: MeetingEvent) => v
   const digest = sources.map((s, i) => `[${i + 1}] ${s.title} — ${s.summary}`).join('\n');
   const transcript: string[] = [];
   let budgetHit = false;
+  let lastErr: unknown;
 
   async function speakRound(prompt: (e: Employee) => string) {
     for (const e of employees) {
@@ -42,6 +43,7 @@ export async function runMeeting(deps: MeetingDeps, emit: (e: MeetingEvent) => v
         transcript.push(`${e.name}(${e.role}): ${text}`);
         emit({ type: 'speak', employeeId: e.id, text });
       } catch (err) {
+        lastErr = err;
         if (err instanceof BudgetExceededError) budgetHit = true; // 이미 나온 발언으로 마무리
       }
     }
@@ -54,6 +56,12 @@ export async function runMeeting(deps: MeetingDeps, emit: (e: MeetingEvent) => v
   emit({ type: 'phase', phase: '라운드2' });
   await speakRound((e) =>
     `지금까지의 발언:\n${transcript.join('\n')}\n\n${e.role} 전문가로서 가장 유망한 아이디어 하나를 지지하거나 가장 위험한 아이디어 하나를 비판하세요. 구체적 이유를 한두 문장으로.`);
+
+  if (transcript.length === 0) {
+    const msg = `직원 발언을 하나도 얻지 못했습니다: ${(lastErr as Error)?.message ?? '알 수 없는 오류'}`;
+    emit({ type: 'error', text: msg });
+    throw new Error(msg);
+  }
 
   emit({ type: 'phase', phase: '종합' });
   const facilitator = employees.find((e) => e.role === '기획') ?? employees[0];
