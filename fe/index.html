@@ -3,42 +3,125 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>나의 회사</title>
-  <style>
-    body { margin: 0; font-family: 'Malgun Gothic', sans-serif; background: #1d2433; color: #eee; display: flex; height: 100vh; }
-    #stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 10px; min-width: 0; }
-    canvas { background: #e8d5b5; border: 4px solid #3a2f26; border-radius: 6px; max-width: 100%; }
-    #bar { display: flex; gap: 12px; align-items: center; }
-    button { font: inherit; padding: 8px 18px; border: 0; border-radius: 6px; background: #f4a261; cursor: pointer; font-weight: bold; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    #side { width: 340px; background: #262f42; padding: 14px; overflow-y: auto; box-sizing: border-box; }
-    #status { font-size: 13px; color: #9fb3c8; }
-    #status.err { color: #ff8a80; }
-    h3 { margin: 14px 0 6px; font-size: 14px; }
-    .item { padding: 7px 8px; background: #303b52; border-radius: 4px; margin-bottom: 5px; cursor: pointer; font-size: 13px; }
-    .item:hover { background: #3a4866; }
-    pre, #card { white-space: pre-wrap; word-break: break-word; font: 12px/1.5 inherit; background: #1d2433; padding: 8px; border-radius: 4px; }
-    #card { display: none; }
-    .muted { color: #8896ab; font-size: 13px; }
-  </style>
+  <title>나의 회사 — 가상 오피스</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div id="stage">
-    <canvas id="office" width="960" height="600"></canvas>
-    <div id="bar">
-      <button id="start">회의 시작</button>
-      <span id="status">대기 중</span>
-      <span class="muted">API 호출 누적: <b id="usage">0</b></span>
+  <!-- 상단 화이트 네비게이션 바 -->
+  <header id="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🏢</span>
+        <span>나의 회사</span>
+      </div>
+      <button class="nav-tab active" data-tab="office" type="button">
+        오피스 <span class="badge red" id="emp-count">0</span>
+      </button>
+      <button class="nav-tab" data-tab="inbox" type="button">
+        대표 보고함 <span class="badge blue" id="inbox-count">0</span>
+      </button>
+      <button class="nav-tab" data-tab="roster" type="button">
+        직원 명부
+      </button>
+      <button class="nav-tab" data-tab="log" type="button">
+        회의 로그
+      </button>
     </div>
-  </div>
-  <aside id="side">
-    <h3>직원 프로필 <span class="muted">(직원을 클릭)</span></h3>
-    <div id="card"></div>
-    <h3>대표 보고함</h3>
-    <div id="inbox"><span class="muted">불러오는 중…</span></div>
-    <h3>기획안</h3>
-    <pre id="doc">보고함에서 기획안을 선택하세요.</pre>
+
+    <div class="topbar-right">
+      <span class="status-chip hide-sm" title="Claude 모델 담당 직원">
+        <span class="dot claude"></span> Claude <b id="claude-count">0</b>
+      </span>
+      <span class="status-chip hide-sm" title="Gemini 모델 담당 직원">
+        <span class="dot gemini"></span> Gemini <b id="gemini-count">0</b>
+      </span>
+      <span class="status-chip hide-sm" title="누적 LLM API 호출 수">
+        API 호출 <b id="usage">0</b>
+      </span>
+      <span class="status-chip" id="status-chip">
+        <span class="dot idle" id="status-dot"></span>
+        <span id="status">대기 중</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- 풀-블리드 아이소메트릭 오피스 캔버스 -->
+  <main id="stage">
+    <canvas id="office" aria-label="가상 오피스 평면도"></canvas>
+  </main>
+
+  <!-- 상단 중앙 플로팅 팀 필터 툴바 -->
+  <nav id="floating-toolbar" aria-label="팀 필터">
+    <button class="filter-pill active" data-team="all" type="button">전체</button>
+    <button class="filter-pill" data-team="research" type="button">
+      <span class="team-dot" style="background:#ea580c"></span> 시장·트렌드
+    </button>
+    <button class="filter-pill" data-team="product" type="button">
+      <span class="team-dot" style="background:#2563eb"></span> 기획·개발
+    </button>
+    <button class="filter-pill" data-team="creative" type="button">
+      <span class="team-dot" style="background:#0284c7"></span> 디자인·마케팅
+    </button>
+    <button class="filter-pill" data-team="ops" type="button">
+      <span class="team-dot" style="background:#16a34a"></span> 재무·리스크
+    </button>
+  </nav>
+
+  <!-- 하단 중앙 플로팅 비서 질문 & 회의 제어 바 -->
+  <section id="command-bar" aria-label="비서 질문 및 회의 제어">
+    <form id="ask-form" class="ask-form" autocomplete="off">
+      <span class="phase-pill" id="phase-pill">준비</span>
+      <input
+        id="ask-input"
+        type="text"
+        maxlength="2000"
+        placeholder="김서연 비서에게 물어보기… (Claude CLI 연동 · 예: 보관함 기획안 수익모델만 설명해줘)"
+        aria-label="비서에게 질문 입력"
+      />
+      <button class="btn-primary" id="ask-send" type="submit">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="ask-send-label">보내기</span>
+      </button>
+    </form>
+    <span class="bar-divider hide-sm" aria-hidden="true"></span>
+    <button class="btn-ghost hide-sm" id="briefing-btn" type="button" title="보관함 요약 보고">📋 보고</button>
+    <button class="btn-meeting" id="start" type="button">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="start-label">회의 시작</span>
+    </button>
+    <span id="ticker-text" class="sr-only">대기 중</span>
+  </section>
+
+  <!-- 직원 프로필 플로팅 팝오버 -->
+  <aside id="profile-popover" aria-live="polite"></aside>
+
+  <!-- 비서 최종 보고 플로팅 카드 -->
+  <aside id="briefing-card" aria-live="polite"></aside>
+
+  <!-- 우측 슬라이드 오버 드로어 (보고함 / 명부 / 회의 로그) -->
+  <div id="drawer-backdrop"></div>
+  <aside id="drawer" aria-label="상세 패널">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="drawer-title">대표 보고함</h2>
+      <button class="icon-close" id="drawer-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-panel active" id="panel-inbox">
+        <div id="inbox"></div>
+        <div id="doc-wrap"></div>
+      </div>
+      <div class="drawer-panel" id="panel-roster">
+        <div id="roster-list"></div>
+      </div>
+      <div class="drawer-panel" id="panel-log">
+        <div id="meeting-log"></div>
+      </div>
+    </div>
   </aside>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <script type="module" src="./main.ts"></script>
 </body>
 </html>
