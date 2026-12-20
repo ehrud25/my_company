@@ -3,7 +3,7 @@
 AI 직원 8명(30년차 가상 베테랑)이 기사·API 자료로 회의하고, 출처가 달린 사업 기획안을 대표 보고함에 올립니다.
 
 ## 실행
-1. `.env.example` 을 `.env` 로 복사하고 `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` 중 하나 이상 입력 (둘 다면 직원 절반씩 배정, 한쪽 실패 시 상대 모델로 대체)
+1. API 키 없이 쓰기: Claude는 로그인된 `claude` CLI(내 구독 계정)를 자동 사용합니다. Gemini는 Google AI Studio 무료 키를 `.env.example` 복사본(`.env`)의 `GEMINI_API_KEY`에 입력하세요. Claude API 키(`ANTHROPIC_API_KEY`)가 있으면 그쪽이 우선이고, `CLAUDE_CLI=off` 로 CLI 방식을 끌 수 있습니다. 한쪽이 실패하면 상대 모델로 대체됩니다.
 2. `npm install` → `npm run build` → `npx tsx server/start.ts`
 3. http://localhost:3000 에서 "회의 시작"
 

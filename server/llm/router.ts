@@ -1,13 +1,15 @@
 import { BudgetExceededError, NoModelError, type LlmClient, type ModelName } from './types';
 import { claudeClient } from './claude';
 import { geminiClient } from './gemini';
+import { claudeCliClient } from './claude-cli';
 import type { Config } from '../config';
 
 export type Clients = Partial<Record<ModelName, LlmClient>>;
 
 export function clientsFromConfig(cfg: Config): Clients {
   return {
-    ...(cfg.anthropicKey && { claude: claudeClient(cfg.anthropicKey) }),
+    // 키가 없으면 로그인된 claude CLI(내 계정)를 쓴다. CLAUDE_CLI=off 로 끌 수 있다.
+    ...(cfg.anthropicKey ? { claude: claudeClient(cfg.anthropicKey) } : process.env.CLAUDE_CLI !== 'off' ? { claude: claudeCliClient() } : {}),
     ...(cfg.geminiKey && { gemini: geminiClient(cfg.geminiKey) }),
   };
 }
